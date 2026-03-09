@@ -8,7 +8,7 @@ A small Waybar weather widget that fetches current conditions from
 ☂37% 14°C
 ```
 
-Tooltip shows full detail: condition, feels-like, humidity, and precipitation.
+Tooltip shows additional detail: condition, feels-like, humidity, precipitation, and location.
 
 ## Building
 
