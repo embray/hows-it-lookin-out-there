@@ -33,9 +33,18 @@ struct WeatherDay {
 }
 
 #[derive(Deserialize)]
+struct NearestArea {
+    #[serde(rename = "areaName")]
+    area_name: Vec<WeatherDesc>,
+    region: Vec<WeatherDesc>,
+    country: Vec<WeatherDesc>,
+}
+
+#[derive(Deserialize)]
 struct WttrResponse {
     current_condition: Vec<CurrentCondition>,
     weather: Vec<WeatherDay>,
+    nearest_area: Vec<NearestArea>,
 }
 
 fn condition_symbol(condition: &str) -> &'static str {
@@ -80,9 +89,22 @@ fn format_output(data: &WttrResponse) -> Option<String> {
         format!("{} {}°C", symbol, cond.temp_c)
     };
 
+    let location = data.nearest_area.first().map(|a| {
+        let city    = a.area_name.first().map(|v| v.value.as_str()).unwrap_or("");
+        let region  = a.region.first().map(|v| v.value.as_str()).unwrap_or("");
+        let country = a.country.first().map(|v| v.value.as_str()).unwrap_or("");
+        [city, region, country]
+            .iter()
+            .filter(|s| !s.is_empty())
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(", ")
+    });
+
     let tooltip = format!(
-        "{} | feels like {}°C | humidity {}% | rain {}mm ({}%)",
-        condition, cond.feels_like_c, cond.humidity, cond.precip_mm, rain_pct
+        "{} | feels like {}°C | humidity {}% | rain {}mm ({}%){}",
+        condition, cond.feels_like_c, cond.humidity, cond.precip_mm, rain_pct,
+        location.map(|l| format!(" | {l}")).unwrap_or_default()
     );
 
     Some(json!({"text": text, "tooltip": tooltip}).to_string())
